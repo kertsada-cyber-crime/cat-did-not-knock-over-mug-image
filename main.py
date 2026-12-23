@@ -29,6 +29,10 @@ def main() -> int:
     out_dir = os.environ.get("OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
     data = base64.b64decode(_IMAGE_B64)
+    if len(data) == 0:
+        raise ValueError("decoded image is empty")
+    if data[:2] != b"\xff\xd8":
+        raise ValueError("decoded image is not a JPEG (missing SOI marker)")
     path = os.path.join(out_dir, "entry.png")
     with open(path, "wb") as f:
         f.write(data)
